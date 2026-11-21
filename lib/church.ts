@@ -31,10 +31,10 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://oneforge.or
 // running-text casing rule.
 export const GIVING_ACCOUNT_NAME = 'Oneforge Global Ministries';
 export const GIVING_ACCOUNTS = [
+  { bank: 'Abbey Bank', number: '2065280223' },
   { bank: 'FCMB', number: '1047269330' },
   { bank: 'Providus Unity Bank', number: '1310548972' },
   { bank: 'Premium Trust Bank', number: '0010246634' },
-  { bank: 'Abbey Bank', number: '2065280223' },
 ] as const;
 
 /** The ONEFORGE YouTube channel (used for live services; messages stay on Spotify). */

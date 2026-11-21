@@ -90,10 +90,10 @@ const LOGOS = {
 };
 
 export const PARTNER_NGN_ACCOUNTS: PartnerAccount[] = [
+  { bank: 'Abbey Bank', number: '2065280223', currency: 'NGN' },
   { bank: 'Providus Unity Bank', number: '1310548972', currency: 'NGN', logo: LOGOS.providus },
   { bank: 'Premium Trust Bank', number: '0010246634', currency: 'NGN', logo: LOGOS.premiumTrust },
   { bank: 'FCMB', number: '1047269330', currency: 'NGN', logo: LOGOS.fcmb },
-  { bank: 'Abbey Bank', number: '2065280223', currency: 'NGN' },
 ];
 
 export const PARTNER_USD_ACCOUNT: PartnerAccount = {
