@@ -8,14 +8,17 @@ import { STAGE_OF_LIFE_OPTIONS } from '@/lib/stageOfLife';
 import { WELCOME_INTERESTS } from '@/lib/welcome';
 import styles from './WelcomeForm.module.css';
 
-type Errors = Partial<Record<'firstName' | 'lastName' | 'stageOfLife', string>>;
+type Errors = Partial<Record<'firstName' | 'lastName' | 'phone' | 'email' | 'stageOfLife', string>>;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^[+\d\s()\-.]+$/;
 
 /**
  * "Connect with us" on the /welcome page: a short way to say you came, with room for a
  * message. The "Let's connect" interests (same options as the paper guest card) and the
  * message box are both optional, so this is also just "I came, say hi" if that's all someone
- * wants. Phone and email are both optional too — the contact-consent checkbox only shows up
- * once one of them is filled in, so there's nothing to tick when there's no way to reply.
+ * wants. Phone and email are both required (the labels deliberately say neither "required"
+ * nor "optional"); the contact-consent checkbox shows up once one of them is filled in.
  */
 export function WelcomeConnectForm() {
   const [interests, setInterests] = useState<string[]>([]);
@@ -36,6 +39,8 @@ export function WelcomeConnectForm() {
 
   const firstNameRef = useRef<HTMLInputElement>(null);
   const lastNameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const stageOfLifeRef = useRef<HTMLFieldSetElement>(null);
 
   function toggleInterest(value: string) {
@@ -46,6 +51,11 @@ export function WelcomeConnectForm() {
     const next: Errors = {};
     if (!firstName.trim()) next.firstName = 'Tell us your first name.';
     if (!lastName.trim()) next.lastName = 'Tell us your last name.';
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!phoneDigits) next.phone = 'Add your phone number.';
+    else if (phoneDigits.length < 7 || phoneDigits.length > 15 || !PHONE_RE.test(phone.trim())) next.phone = 'That number doesn’t look right. Check it and try again.';
+    if (!email.trim()) next.email = 'Add your email address.';
+    else if (!EMAIL_RE.test(email.trim())) next.email = 'That email doesn’t look right. Check it and try again.';
     if (!stageOfLife) next.stageOfLife = 'Choose the one that fits best.';
     return next;
   }
@@ -58,6 +68,8 @@ export function WelcomeConnectForm() {
     if (Object.keys(nextErrors).length > 0) {
       if (nextErrors.firstName) firstNameRef.current?.focus();
       else if (nextErrors.lastName) lastNameRef.current?.focus();
+      else if (nextErrors.phone) phoneRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
       else if (nextErrors.stageOfLife) stageOfLifeRef.current?.focus();
       return;
     }
@@ -72,11 +84,11 @@ export function WelcomeConnectForm() {
           interests,
           firstName,
           lastName,
-          phone: phone || undefined,
-          email: email || undefined,
+          phone,
+          email,
           stageOfLife,
           message: message || undefined,
-          contactConsent: phone || email ? contactConsent : undefined,
+          contactConsent,
           website: honeypot,
           elapsedMs: Date.now() - openedAt.current,
         }),
@@ -149,26 +161,36 @@ export function WelcomeConnectForm() {
       </div>
 
       <div className={`${styles.field} ${styles.half}`}>
-        <label className={styles.label} htmlFor="phone">Phone (optional)</label>
+        <label className={styles.label} htmlFor="phone">Phone</label>
         <input
+          ref={phoneRef}
           id="phone"
           className={styles.input}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           inputMode="tel"
           type="tel"
+          aria-required="true"
+          aria-invalid={!!errors.phone}
+          aria-describedby={errors.phone ? 'phone-error' : undefined}
         />
+        {errors.phone && <span id="phone-error" className={styles.error}>{errors.phone}</span>}
       </div>
 
       <div className={`${styles.field} ${styles.half}`}>
-        <label className={styles.label} htmlFor="email">Email (optional)</label>
+        <label className={styles.label} htmlFor="email">Email</label>
         <input
+          ref={emailRef}
           id="email"
           className={styles.input}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           type="email"
+          aria-required="true"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'email-error' : undefined}
         />
+        {errors.email && <span id="email-error" className={styles.error}>{errors.email}</span>}
       </div>
 
       {(phone || email) && (
