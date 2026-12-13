@@ -246,7 +246,7 @@ async function sendPartnerThanks({ name, email, gift }: { name: string; email: s
   if (!sent) console.error('[partner form] thank-you email not sent');
 }
 
-/** The /welcome guest card's "Connect with us" form: first + last name required, phone/email optional. */
+/** The /welcome guest card's "Connect with us" form: first + last name, phone and email all required. */
 async function welcomeConnect(body: Record<string, unknown>) {
   const firstName = clean(body.firstName, LIMITS.name);
   const lastName = clean(body.lastName, LIMITS.name);
@@ -260,8 +260,8 @@ async function welcomeConnect(body: Record<string, unknown>) {
   const message = clean(body.message, LIMITS.text);
   if (!firstName) return fail(400, 'first_name_required');
   if (!lastName) return fail(400, 'last_name_required');
-  if (email && !EMAIL_RE.test(email)) return fail(400, 'email_invalid');
-  if (phone && (phoneDigits.length < 7 || phoneDigits.length > 15 || !PHONE_RE.test(phone))) return fail(400, 'phone_invalid');
+  if (!EMAIL_RE.test(email)) return fail(400, 'email_invalid');
+  if (phoneDigits.length < 7 || phoneDigits.length > 15 || !PHONE_RE.test(phone)) return fail(400, 'phone_invalid');
   if (!STAGE_OF_LIFE_OPTIONS.some((s) => s.value === stageOfLife)) return fail(400, 'stage_of_life_required');
 
   const stageOfLifeLabel = STAGE_OF_LIFE_OPTIONS.find((s) => s.value === stageOfLife)!.label;
@@ -285,8 +285,7 @@ async function welcomeConnect(body: Record<string, unknown>) {
     sheet: { tab: 'Welcome connect', columns: WELCOME_CONNECT_SHEET_COLUMNS },
   });
   // Only once the entry has reached us, so a failed send (which they may retry) never gets a double reply.
-  // Email is optional on this form, so there's often nowhere to send this.
-  if (response.ok && email) await sendWelcomeConnectReply({ firstName, email });
+  if (response.ok) await sendWelcomeConnectReply({ firstName, email });
   return response;
 }
 
