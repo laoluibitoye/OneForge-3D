@@ -41,7 +41,13 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     // Only in production: the dev server, tunnels and LAN testing need to stay unrestricted.
-    return isDev ? [] : [{ source: '/:path*', headers: SECURITY_HEADERS }];
+    // The team-only /ofg page is never indexed, in any environment (see app/ofg/page.tsx).
+    const unlisted = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' };
+    return [
+      ...(isDev ? [] : [{ source: '/:path*', headers: SECURITY_HEADERS }]),
+      { source: '/ofg', headers: [unlisted] },
+      { source: '/api/ofg/:path*', headers: [unlisted] },
+    ];
   },
   // lets a production build live beside the dev server's .next (NEXT_DIST_DIR=.next-prod)
   distDir: process.env.NEXT_DIST_DIR || '.next',
